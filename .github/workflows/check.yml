@@ -1,0 +1,21 @@
+name: appimage relaunch check
+on: { push: { branches: [appimage-relaunch-check] } }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm install
+      - run: npx electron-builder --linux AppImage --publish never
+      - run: sudo apt-get update && (sudo apt-get install -y libfuse2t64 fuse xvfb || sudo apt-get install -y libfuse2 fuse xvfb)
+      - run: |
+          mkdir "$HOME/app dir"; mv dist/*.AppImage "$HOME/app dir/Check.AppImage"; chmod +x "$HOME/app dir/Check.AppImage"
+          Xvfb :99 & export DISPLAY=:99
+          for i in 1 2 3; do for m in plain execpath extract spawn spawn-release; do
+            export MODE=$m RELAUNCH_LOG=$HOME/$m-$i.log; : > $RELAUNCH_LOG
+            timeout 40 "$HOME/app dir/Check.AppImage" > $HOME/$m-$i.out 2>&1 || true
+            sleep 12
+            echo "=== $m run $i"; cat $RELAUNCH_LOG; grep -iv "dbus\|gpu\|vaapi" $HOME/$m-$i.out | tail -5
+          done; done

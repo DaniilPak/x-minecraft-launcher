@@ -1,0 +1,5 @@
+{
+  "name": "relaunch-check", "version": "1.0.0", "main": "main.js", "description": "relaunch check", "author": "check",
+  "devDependencies": { "electron": "43.8.1", "electron-builder": "26.15.3" },
+  "build": { "appId": "check", "files": ["main.js"], "linux": { "target": ["AppImage"], "executableName": "check" } }
+}
